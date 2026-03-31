@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ภารกิจพิชิตใจผู้ฟัง | Storytelling Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg-deep: #0d0520;
+    --bg-mid: #1a0a3a;
+    --purple-dark: #2d1060;
+    --purple: #6b21a8;
+    --purple-light: #9333ea;
+    --gold: #f59e0b;
+    --gold-light: #fcd34d;
+    --orange: #f97316;
+    --pink: #ec4899;
+    --text-white: #f8fafc;
+    --text-dim: #cbd5e1;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --boss-hp: #ef4444;
+    --player-hp: #22c55e;
+  }
+ 
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  body {
+    font-family: 'Kanit', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* ========== PARTICLE BG ========== */
+  #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: float-particle linear infinite;
+    opacity: 0;
+  }
+  @keyframes float-particle {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+ 
+  /* ========== SCREENS ========== */
+  .screen { display: none; position: relative; z-index: 1; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+ 
+  /* ========== HOME SCREEN ========== */
+  #screen-home {
+    background: radial-gradient(ellipse at 30% 50%, #4a1080 0%, var(--bg-deep) 60%),
+                radial-gradient(ellipse at 70% 50%, #7c2d12 0%, transparent 50%);
+    overflow: hidden;
+  }
+  #screen-home::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='%23ffffff08'/%3E%3C/svg%3E") repeat;
+  }
+ 
+  .home-wave {
+    position: absolute;
+    width: 100%;
+    height: 60%;
+    top: 20%;
+    background: linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(249,115,22,0.1) 50%, transparent 100%);
+    border-radius: 50%;
+    transform: rotate(-10deg) scaleX(1.5);
+    animation: wave-flow 4s ease-in-out infinite alternate;
+  }
+  @keyframes wave-flow { from { transform: rotate(-10deg) scaleX(1.5); } to { transform: rotate(-8deg) scaleX(1.6) translateY(-20px); } }
+ 
+  .home-top-bar {
+    position: absolute;
+    top: 20px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+  }
+  .icon-btn {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer;
+    transition: all 0.3s;
+    color: white;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+ 
+  .progress-bar-top {
+    flex: 1; margin: 0 15px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .progress-label { font-size: 13px; color: var(--text-dim); }
+  .progress-track {
+    width: 100%; max-width: 300px; height: 8px;
+    background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+    border-radius: 4px;
+    transition: width 0.8s ease;
+    box-shadow: 0 0 10px rgba(245,158,11,0.5);
+  }
+ 
+  .home-content { text-align: center; position: relative; z-index: 2; }
+ 
+  .stars-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+  .star { font-size: 28px; color: var(--gold-light); filter: drop-shadow(0 0 8px var(--gold)); }
+  .star.dim { color: #4b5563; filter: none; }
+ 
+  .game-title {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fcd34d, #f97316, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    line-height: 1.1;
+    margin-bottom: 5px;
+    filter: drop-shadow(0 0 20px rgba(245,158,11,0.3));
+  }
+  .game-subtitle { font-size: 1.4rem; color: rgba(255,255,255,0.85); margin-bottom: 8px; }
+  .game-desc { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 35px; }
+ 
+  .play-btn {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,158,11,0.3) 0%, rgba(249,115,22,0.2) 60%, transparent 100%);
+    border: 3px solid rgba(245,158,11,0.6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; margin: 0 auto 30px;
+    transition: all 0.3s;
+    position: relative;
+    animation: pulse-play 2s ease-in-out infinite;
+  }
+  @keyframes pulse-play {
+    0%, 100% { box-shadow: 0 0 20px rgba(245,158,11,0.3), 0 0 40px rgba(249,115,22,0.1); }
+    50% { box-shadow: 0 0 30px rgba(245,158,11,0.5), 0 0 60px rgba(249,115,22,0.2); }
+  }
+  .play-btn:hover { transform: scale(1.1); }
+  .play-btn .play-icon { font-size: 36px; color: var(--gold-light); }
+  .play-btn .play-text { font-size: 13px; color: var(--gold-light); font-weight: 600; margin-top: 4px; }
+ 
+  .home-btns { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .outline-btn {
+    width: 180px; padding: 10px 20px;
+    border-radius: 25px;
+    border: 2px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 15px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+    transition: all 0.3s;
+  }
+  .outline-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.5); transform: scale(1.03); }
+ 
+  /* ========== CLASS BADGE ========== */
+  .class-badge {
+    display: inline-block;
+    padding: 4px 16px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    margin-bottom: 15px;
+  }
+  .badge-novice { background: rgba(107,33,168,0.3); border: 1px solid var(--purple-light); color: var(--purple-light); }
+  .badge-basic { background: rgba(34,197,94,0.2); border: 1px solid #22c55e; color: #22c55e; }
+  .badge-pro { background: rgba(245,158,11,0.2); border: 1px solid var(--gold); color: var(--gold); }
+  .badge-master { background: rgba(249,115,22,0.2); border: 1px solid var(--orange); color: var(--orange); }
+ 
+  /* ========== MISSION SELECT ========== */
+  #screen-missions {
+    background: radial-gradient(ellipse at center top, #2d1060 0%, var(--bg-deep) 70%);
+  }
+  .missions-title { font-size: 2rem; font-weight: 800; text-align: center; margin-bottom: 8px; color: var(--gold-light); }
+  .missions-sub { text-align: center; color: var(--text-dim); margin-bottom: 30px; font-size: 0.9rem; }
+ 
+  .mission-cards { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 500px; }
+  .mission-card {
+    border-radius: 16px; padding: 20px;
+    border: 2px solid transparent;
+    cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .mission-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity 0.3s;
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+  }
+  .mission-card:hover::before { opacity: 1; }
+  .mission-card.unlocked { cursor: pointer; }
+  .mission-card.locked { cursor: not-allowed; opacity: 0.5; }
+  .mission-card.completed { border-color: var(--correct) !important; }
+ 
+  .m1 { background: linear-gradient(135deg, #1e3a5f 0%, #0f2744 100%); border-color: #3b82f6; }
+  .m2 { background: linear-gradient(135deg, #3d1a5f 0%, #200f44 100%); border-color: var(--purple-light); }
+  .m3 { background: linear-gradient(135deg, #5f1a1a 0%, #440f0f 100%); border-color: var(--wrong); }
+ 
+  .m1:hover { border-color: #60a5fa; box-shadow: 0 0 20px rgba(59,130,246,0.3); }
+  .m2:hover { border-color: #c084fc; box-shadow: 0 0 20px rgba(168,85,247,0.3); }
+  .m3:hover { border-color: #f87171; box-shadow: 0 0 20px rgba(239,68,68,0.3); }
+ 
+  .mission-num { font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+  .mission-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+  .mission-desc { font-size: 0.85rem; color: var(--text-dim); }
+  .mission-badge { position: absolute; top: 15px; right: 15px; font-size: 24px; }
+  .mission-status { font-size: 12px; margin-top: 8px; }
+  .status-done { color: var(--correct); }
+  .status-locked { color: var(--text-dim); }
+ 
+  /* ========== QUIZ SCREEN ========== */
+  #screen-quiz {
+    background: radial-gradient(ellipse at top, #1e3a5f 0%, var(--bg-deep) 70%);
+    padding: 20px;
+  }
+  .quiz-header {
+    width: 100%; max-width: 700px;
+    display: flex; align-items: center; gap: 15px;
+    margin-bottom: 20px;
+  }
+  .quiz-back { color: var(--text-dim); cursor: pointer; font-size: 20px; transition: color 0.2s; }
+  .quiz-back:hover { color: white; }
+  .quiz-title-bar { flex: 1; }
+  .quiz-mission-name { font-size: 14px; color: var(--text-dim); }
+  .quiz-progress-info { font-size: 13px; color: var(--gold); }
+  .quiz-score-display { font-size: 18px; font-weight: 700; color: var(--gold-light); }
+ 
+  .quiz-progress-track {
+    width: 100%; max-width: 700px;
+    height: 6px; background: rgba(255,255,255,0.1);
+    border-radius: 3px; overflow: hidden; margin-bottom: 25px;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 8px rgba(139,92,246,0.5);
+  }
+ 
+  .question-card {
+    width: 100%; max-width: 700px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 30px;
+    backdrop-filter: blur(10px);
+    margin-bottom: 20px;
+    animation: slide-up 0.4s ease;
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .q-number { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+  .q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.5; }
+ 
+  .options-grid { width: 100%; max-width: 700px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .options-grid { grid-template-columns: 1fr; } }
+ 
+  .option-btn {
+    padding: 15px 18px; border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 15px; font-weight: 500;
+    cursor: pointer; text-align: left;
+    transition: all 0.25s; display: flex;
+    align-items: center; gap: 10px;
+    animation: fade-in 0.3s ease;
+  }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .option-btn:hover:not(:disabled) {
+    border-color: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+  }
+  .option-btn.correct { border-color: var(--correct); background: rgba(34,197,94,0.15); }
+  .option-btn.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.15); }
+  .option-letter {
+    width: 28px; height: 28px; min-width: 28px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+ 
+  .explanation-box {
+    width: 100%; max-width: 700px;
+    border-radius: 12px; padding: 15px 18px;
+    font-size: 14px; line-height: 1.6;
+    animation: slide-up 0.3s ease;
+    margin-top: 10px;
+  }
+  .explanation-box.correct { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); }
+  .explanation-box.wrong { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); }
+  .explanation-title { font-weight: 700; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+ 
+  .next-btn {
+    width: 100%; max-width: 700px;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--purple-light), var(--purple));
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 17px; font-weight: 700;
+    cursor: pointer; margin-top: 15px;
+    transition: all 0.3s;
+    display: none;
+  }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(107,33,168,0.4); }
+  .next-btn.show { display: block; animation: slide-up 0.3s ease; }
+ 
+  /* ========== MISSION 2: WORD SORT ========== */
+  #screen-sort {
+    background: radial-gradient(ellipse at top, #3d1a5f 0%, var(--bg-deep) 70%);
+  }
+  .sort-header { width: 100%; max-width: 700px; margin-bottom: 20px; }
+  .sort-title { font-size: 1.5rem; font-weight: 800; color: var(--gold-light); margin-bottom: 5px; }
+  .sort-desc { font-size: 0.85rem; color: var(--text-dim); }
+  .sort-round { font-size: 14px; color: var(--purple-light); margin-top: 5px; }
+ 
+  .sort-question-box {
+    width: 100%; max-width: 700px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 20px;
+    margin-bottom: 20px; backdrop-filter: blur(10px);
+  }
+  .sort-q-label { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; }
+  .sort-q-text { font-size: 1.05rem; font-weight: 600; line-height: 1.6; }
+  .sort-q-hint { font-size: 12px; color: var(--purple-light); margin-top: 8px; }
+ 
+  .sort-answer-area {
+    width: 100%; max-width: 700px;
+    min-height: 70px;
+    border: 2px dashed rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 15px;
+    background: rgba(255,255,255,0.03);
+    transition: border-color 0.3s;
+  }
+  .sort-answer-area.drag-over { border-color: var(--purple-light); background: rgba(168,85,247,0.05); }
+  .sort-placeholder { color: var(--text-dim); font-size: 14px; align-self: center; margin: auto; }
+ 
+  .word-bank {
+    width: 100%; max-width: 700px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 20px;
+  }
+  .word-chip {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 2px solid rgba(168,85,247,0.5);
+    background: rgba(168,85,247,0.1);
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .word-chip:hover { background: rgba(168,85,247,0.25); border-color: var(--purple-light); transform: translateY(-2px); }
+  .word-chip.placed { opacity: 0.4; cursor: default; transform: none; }
+  .word-chip.in-answer {
+    border-color: var(--gold);
+    background: rgba(245,158,11,0.15);
+    cursor: pointer;
+  }
+  .word-chip.in-answer:hover { background: rgba(245,158,11,0.25); }
+ 
+  .sort-action-btns { display: flex; gap: 10px; width: 100%; max-width: 700px; }
+  .btn-check {
+    flex: 1; padding: 14px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .btn-check:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,158,11,0.4); }
+  .btn-clear {
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: var(--text-dim); font-family: 'Kanit', sans-serif;
+    font-size: 15px; cursor: pointer; transition: all 0.3s;
+  }
+  .btn-clear:hover { border-color: rgba(255,255,255,0.4); color: white; }
+ 
+  /* ========== BOSS BATTLE ========== */
+  #screen-boss {
+    background: radial-gradient(ellipse at top, #3d0808 0%, var(--bg-deep) 60%);
+    padding: 20px;
+  }
+  .boss-arena { width: 100%; max-width: 750px; }
+ 
+  .boss-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .boss-title { font-size: 1.5rem; font-weight: 800; color: var(--wrong); text-shadow: 0 0 15px rgba(239,68,68,0.5); }
+  .boss-q-info { font-size: 14px; color: var(--text-dim); }
+ 
+  .hp-bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .hp-row { display: flex; align-items: center; gap: 10px; }
+  .hp-label { font-size: 13px; font-weight: 600; min-width: 80px; }
+  .hp-track { flex: 1; height: 18px; background: rgba(0,0,0,0.4); border-radius: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+  .hp-fill {
+    height: 100%; border-radius: 9px;
+    transition: width 0.6s ease;
+    position: relative; overflow: hidden;
+  }
+  .hp-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: hp-shine 2s linear infinite;
+  }
+  @keyframes hp-shine { to { left: 100%; } }
+  .boss-hp-fill { background: linear-gradient(90deg, #7f1d1d, #ef4444); }
+  .player-hp-fill { background: linear-gradient(90deg, #14532d, #22c55e); }
+  .hp-num { font-size: 13px; font-weight: 700; min-width: 50px; text-align: right; }
+ 
+  .boss-figure {
+    text-align: center; margin-bottom: 20px; position: relative;
+  }
+  .boss-emoji { font-size: 80px; display: block; animation: boss-float 3s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(239,68,68,0.4)); }
+  @keyframes boss-float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-15px) rotate(3deg); }
+  }
+  .boss-name { font-size: 1.2rem; font-weight: 800; color: #f87171; text-shadow: 0 0 10px rgba(239,68,68,0.5); }
+  .boss-effect { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+ 
+  .boss-attack-msg {
+    text-align: center; padding: 8px;
+    font-size: 14px; color: var(--wrong);
+    min-height: 30px; font-weight: 600;
+    animation: shake 0.3s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+ 
+  .timer-ring {
+    display: flex; align-items: center; justify-content: center;
+    margin: 10px auto 15px;
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    font-size: 1.5rem; font-weight: 800;
+    position: relative;
+  }
+  .timer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .timer-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+  .timer-ring .bg-circle { stroke: rgba(255,255,255,0.1); }
+  .timer-ring .fg-circle { stroke: var(--gold); transition: stroke-dashoffset 1s linear; }
+  .timer-ring span { position: relative; z-index: 1; }
+  .timer-ring.urgent .fg-circle { stroke: var(--wrong); }
+  .timer-ring.urgent span { color: var(--wrong); }
+ 
+  .boss-question-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 16px; padding: 20px;
+    margin-bottom: 15px;
+  }
+  .boss-q-text { font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
+ 
+  .boss-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .boss-options { grid-template-columns: 1fr; } }
+ 
+  .boss-option {
+    padding: 13px 16px; border-radius: 10px;
+    border: 2px solid rgba(239,68,68,0.2);
+    background: rgba(255,255,255,0.05);
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; text-align: left;
+    transition: all 0.25s;
+  }
+  .boss-option:hover:not(:disabled) { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.1); }
+  .boss-option.correct { border-color: var(--correct); background: rgba(34,197,94,0.15); animation: correct-flash 0.3s ease; }
+  .boss-option.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.15); animation: wrong-shake 0.3s ease; }
+  @keyframes correct-flash { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  @keyframes wrong-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+ 
+  /* ========== RESULT SCREENS ========== */
+  .result-screen {
+    text-align: center; padding: 30px 20px;
+    max-width: 500px; width: 100%;
+  }
+  .result-icon { font-size: 70px; margin-bottom: 15px; animation: pop-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes pop-in { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .result-title { font-size: 2rem; font-weight: 900; margin-bottom: 10px; }
+  .result-sub { color: var(--text-dim); margin-bottom: 25px; font-size: 0.95rem; }
+  .result-stats { display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; flex-wrap: wrap; }
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 15px 20px; min-width: 100px;
+  }
+  .stat-num { font-size: 2rem; font-weight: 800; }
+  .stat-label { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+ 
+  .primary-btn {
+    width: 100%; padding: 15px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 18px; font-weight: 800;
+    cursor: pointer; transition: all 0.3s;
+    margin-bottom: 10px;
+  }
+  .primary-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(245,158,11,0.4); }
+ 
+  .secondary-btn {
+    width: 100%; padding: 13px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 16px; font-weight: 600;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .secondary-btn:hover { background: rgba(255,255,255,0.08); }
+ 
+  /* ========== LEADERBOARD ========== */
+  #screen-leaderboard {
+    background: radial-gradient(ellipse at top, #1a0a3a 0%, var(--bg-deep) 70%);
+    padding: 20px;
+  }
+  .lb-header { text-align: center; margin-bottom: 25px; }
+  .lb-title { font-size: 2rem; font-weight: 900; color: var(--gold-light); }
+  .lb-sub { font-size: 0.9rem; color: var(--text-dim); margin-top: 5px; }
+ 
+  .lb-table { width: 100%; max-width: 500px; }
+  .lb-row {
+    display: flex; align-items: center; gap: 15px;
+    padding: 12px 16px; border-radius: 12px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.2s;
+  }
+  .lb-row:hover { background: rgba(255,255,255,0.08); }
+  .lb-row.top1 { background: rgba(245,158,11,0.15); border-color: var(--gold); }
+  .lb-row.top2 { background: rgba(148,163,184,0.1); border-color: #94a3b8; }
+  .lb-row.top3 { background: rgba(180,83,9,0.1); border-color: #b45309; }
+  .lb-row.highlight { background: rgba(168,85,247,0.15); border-color: var(--purple-light); }
+  .lb-rank { font-size: 1.1rem; font-weight: 800; min-width: 30px; }
+  .lb-medal { font-size: 1.3rem; }
+  .lb-name { flex: 1; font-weight: 600; }
+  .lb-class { font-size: 12px; color: var(--text-dim); }
+  .lb-score { font-size: 1.1rem; font-weight: 800; color: var(--gold-light); }
+ 
+  /* ========== NAME INPUT ========== */
+  .name-input-box {
+    width: 100%; max-width: 500px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 30px;
+    text-align: center;
+  }
+  .name-input-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; }
+  .name-input-sub { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 20px; }
+  .score-big { font-size: 3rem; font-weight: 900; color: var(--gold-light); margin-bottom: 20px; }
+  .name-field {
+    width: 100%; padding: 12px 16px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: white; font-family: 'Kanit', sans-serif;
+    font-size: 16px; margin-bottom: 15px;
+    transition: border-color 0.3s;
+  }
+  .name-field:focus { outline: none; border-color: var(--gold); }
+  .name-field::placeholder { color: rgba(255,255,255,0.3); }
+ 
+  /* ========== HOW TO PLAY MODAL ========== */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(5px);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: linear-gradient(135deg, #1e1040 0%, #0d0520 100%);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 20px; padding: 30px;
+    max-width: 480px; width: 90%;
+    max-height: 85vh; overflow-y: auto;
+    animation: slide-up 0.3s ease;
+  }
+  .modal-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; color: var(--gold-light); }
+  .modal-close { float: right; cursor: pointer; font-size: 20px; color: var(--text-dim); transition: color 0.2s; }
+  .modal-close:hover { color: white; }
+  .how-step { display: flex; gap: 12px; margin-bottom: 15px; align-items: flex-start; }
+  .how-num {
+    min-width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--purple-light), var(--purple));
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 14px;
+  }
+  .how-text { font-size: 14px; line-height: 1.6; color: var(--text-dim); padding-top: 5px; }
+  .how-text strong { color: white; }
+ 
+  /* ========== VICTORY ========== */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    animation: confetti-fall linear forwards;
+    z-index: 200;
+    pointer-events: none;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+ 
+  /* ========== MISC ========== */
+  .back-btn {
+    position: absolute; top: 20px; left: 20px;
+    color: var(--text-dim); cursor: pointer;
+    font-size: 24px; transition: color 0.2s;
+    z-index: 5;
+  }
+  .back-btn:hover { color: white; }
+ 
+  .class-upgrade-banner {
+    display: none;
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: white; padding: 12px 30px;
+    border-radius: 30px; font-weight: 800;
+    font-size: 16px; z-index: 300;
+    animation: banner-drop 0.4s ease, banner-fade 0.4s ease 3s forwards;
+    box-shadow: 0 5px 20px rgba(245,158,11,0.5);
+    white-space: nowrap;
+  }
+  @keyframes banner-drop { from { top: -50px; opacity: 0; } to { top: 20px; opacity: 1; } }
+  @keyframes banner-fade { to { opacity: 0; top: -50px; } }
+ 
+  .sort-result-line {
+    width: 100%; max-width: 700px;
+    padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; margin-top: 10px;
+    animation: slide-up 0.3s ease;
+  }
+  .sort-result-line.correct { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); color: #86efac; }
+  .sort-result-line.wrong { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+ 
+  /* Boss damage flash */
+  @keyframes damage-flash {
+    0% { filter: brightness(1); }
+    30% { filter: brightness(3) saturate(0); }
+    100% { filter: brightness(1); }
+  }
+  .damage-flash { animation: damage-flash 0.4s ease; }
+ 
+  @keyframes heal-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.5) hue-rotate(60deg); }
+  }
+  .heal-pulse { animation: heal-pulse 0.4s ease; }
+ 
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+  ::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.4); border-radius: 3px; }
+</style>
+</head>
+<body>
+ 
+<!-- Particles -->
+<canvas id="particles"></canvas>
+ 
+<!-- Class Upgrade Banner -->
+<div class="class-upgrade-banner" id="upgrade-banner"></div>
+ 
+<!-- ===================== SCREEN: HOME ===================== -->
+<div id="screen-home" class="screen active">
+  <div class="home-wave"></div>
+  <div class="home-top-bar">
+    <div class="icon-btn" onclick="showLeaderboard()"><i class="fas fa-trophy"></i></div>
+    <div class="progress-bar-top">
+      <div class="progress-label" id="home-level-label">เลเวล 1: พื้นฐานการเล่าเรื่อง</div>
+      <div class="progress-track"><div class="progress-fill" id="home-progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="icon-btn" onclick="showHowToPlay()"><i class="fas fa-question"></i></div>
+  </div>
+ 
+  <div class="home-content">
+    <div class="stars-row">
+      <span class="star" id="star1">⭐</span>
+      <span class="star dim" id="star2">⭐</span>
+      <span class="star dim" id="star3">⭐</span>
+    </div>
+    <div class="class-badge badge-novice" id="class-badge">🎤 Novice</div>
+    <div class="game-title">ภารกิจพิชิตใจผู้ฟัง</div>
+    <div class="game-subtitle">(Storytelling Quest)</div>
+    <div class="game-desc">พัฒนาทักษะการเล่าเรื่องเพื่อครองใจผู้ฟังอย่างยั่งยืน</div>
+ 
+    <div class="play-btn" onclick="goToMissions()">
+      <span class="play-icon">▶</span>
+      <span class="play-text">เริ่มภารกิจ!</span>
+    </div>
+ 
+    <div class="home-btns">
+      <button class="outline-btn" onclick="showLeaderboard()"><i class="fas fa-trophy"></i> จัดอันดับ</button>
+      <button class="outline-btn" onclick="showHowToPlay()"><i class="fas fa-question-circle"></i> วิธีเล่น</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ===================== SCREEN: MISSIONS ===================== -->
+<div id="screen-missions" class="screen">
+  <span class="back-btn" onclick="showScreen('screen-home')"><i class="fas fa-arrow-left"></i></span>
+  <div class="missions-title">🗺️ เลือกภารกิจ</div>
+  <div class="missions-sub">ทำภารกิจตามลำดับเพื่อปลดล็อกระดับถัดไป</div>
+ 
+  <div class="mission-cards">
+    <div class="mission-card m1 unlocked" onclick="startMission1()">
+      <div class="mission-num">ภารกิจที่ 1</div>
+      <div class="mission-name">📚 การเตรียมความพร้อมก่อนเล่าเรื่อง</div>
+      <div class="mission-desc">Quiz 10 ข้อ ทดสอบความรู้พื้นฐาน พร้อมคำอธิบายทุกคำตอบ</div>
+      <div class="mission-status" id="m1-status">🔓 พร้อมเล่น</div>
+      <div class="mission-badge" id="m1-badge">📖</div>
+    </div>
+ 
+    <div class="mission-card m2" id="m2-card" onclick="startMission2()">
+      <div class="mission-num">ภารกิจที่ 2</div>
+      <div class="mission-name">🧩 องค์ประกอบของการเล่าเรื่อง</div>
+      <div class="mission-desc">Minigame เรียงคำ ทดสอบความเข้าใจโครงสร้างการเล่าเรื่อง</div>
+      <div class="mission-status" id="m2-status"><i class="fas fa-lock"></i> ต้องจบภารกิจ 1 ก่อน</div>
+      <div class="mission-badge" id="m2-badge">🎭</div>
+    </div>
+ 
+    <div class="mission-card m3" id="m3-card" onclick="startMission3()">
+      <div class="mission-num">ภารกิจที่ 3 - BOSS</div>
+      <div class="mission-name">👹 ปราบบอส: The Great Wall of Boredom</div>
+      <div class="mission-desc">สู้กับยักษ์ผู้เบื่อหน่าย! Quiz 10 ข้อ มีเวลา 30 วินาที ยิ่งเร็วยิ่งได้คะแนน</div>
+      <div class="mission-status" id="m3-status"><i class="fas fa-lock"></i> ต้องจบภารกิจ 2 ก่อน</div>
+      <div class="mission-badge" id="m3-badge">⚔️</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ===================== SCREEN: QUIZ (Mission 1) ===================== -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <span class="quiz-back" onclick="confirmBack('screen-missions')"><i class="fas fa-arrow-left"></i></span>
+    <div class="quiz-title-bar">
+      <div class="quiz-mission-name">📚 ภารกิจที่ 1: เตรียมความพร้อม</div>
+      <div class="quiz-progress-info" id="quiz-progress-info">ข้อ 1/10</div>
+    </div>
+    <div class="quiz-score-display" id="quiz-score-display">0 คะแนน</div>
+  </div>
+  <div class="quiz-progress-track"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div></div>
+ 
+  <div class="question-card" id="question-card">
+    <div class="q-number" id="q-number">ข้อ 1 จาก 10</div>
+    <div class="q-text" id="q-text">คำถาม...</div>
+  </div>
+ 
+  <div class="options-grid" id="options-grid"></div>
+  <div class="explanation-box" id="explanation-box" style="display:none"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">ข้อต่อไป →</button>
+</div>
+ 
+<!-- ===================== SCREEN: SORT (Mission 2) ===================== -->
+<div id="screen-sort" class="screen">
+  <span class="back-btn" onclick="confirmBack('screen-missions')"><i class="fas fa-arrow-left"></i></span>
+  <div class="sort-header">
+    <div class="sort-title">🧩 องค์ประกอบการเล่าเรื่อง</div>
+    <div class="sort-desc">เรียงคำให้ถูกต้องตามหลักการเล่าเรื่อง</div>
+    <div class="sort-round" id="sort-round">รอบที่ 1/5</div>
+  </div>
+ 
+  <div class="sort-question-box">
+    <div class="sort-q-label">📌 โจทย์</div>
+    <div class="sort-q-text" id="sort-q-text">...</div>
+    <div class="sort-q-hint" id="sort-q-hint">💡 ...</div>
+  </div>
+ 
+  <div style="font-size:13px; color:var(--text-dim); margin-bottom:8px; width:100%; max-width:700px;">
+    📝 คำตอบของคุณ (คลิกคำเพื่อเพิ่ม):
+  </div>
+  <div class="sort-answer-area" id="sort-answer-area">
+    <span class="sort-placeholder" id="sort-placeholder">คลิกคำด้านล่างเพื่อเพิ่มในคำตอบ...</span>
+  </div>
+ 
+  <div style="font-size:13px; color:var(--text-dim); margin-bottom:8px; width:100%; max-width:700px;">
+    🔤 คำที่มีอยู่:
+  </div>
+  <div class="word-bank" id="word-bank"></div>
+ 
+  <div class="sort-result-line" id="sort-result" style="display:none"></div>
+ 
+  <div class="sort-action-btns">
+    <button class="btn-check" id="sort-check-btn" onclick="checkSort()">✅ ตรวจคำตอบ</button>
+    <button class="btn-clear" onclick="clearSort()">🗑️ ล้าง</button>
+  </div>
+ 
+  <button class="next-btn" id="sort-next-btn" onclick="nextSort()">รอบต่อไป →</button>
+</div>
+ 
+<!-- ===================== SCREEN: BOSS (Mission 3) ===================== -->
+<div id="screen-boss" class="screen">
+  <div class="boss-arena">
+    <div class="boss-header">
+      <div class="boss-title">⚔️ Boss Battle!</div>
+      <div class="boss-q-info" id="boss-q-info">ข้อ 1/10</div>
+    </div>
+ 
+    <div class="hp-bars">
+      <div class="hp-row">
+        <div class="hp-label" style="color:#f87171">👹 บอส</div>
+        <div class="hp-track"><div class="hp-fill boss-hp-fill" id="boss-hp-fill" style="width:100%"></div></div>
+        <div class="hp-num" id="boss-hp-num">100/100</div>
+      </div>
+      <div class="hp-row">
+        <div class="hp-label" style="color:#86efac">🧙 ผู้เล่น</div>
+        <div class="hp-track"><div class="hp-fill player-hp-fill" id="player-hp-fill" style="width:100%"></div></div>
+        <div class="hp-num" id="player-hp-num">100/100</div>
+      </div>
+    </div>
+ 
+    <div class="boss-figure">
+      <span class="boss-emoji" id="boss-emoji">🗿</span>
+      <div class="boss-name">The Great Wall of Boredom</div>
+      <div class="boss-effect">💤 ปล่อยหมอกมึนงงทำให้คนหลับ...</div>
+      <div class="boss-attack-msg" id="boss-attack-msg"></div>
+    </div>
+ 
+    <div style="display:flex; justify-content:center;">
+      <div class="timer-ring" id="timer-ring">
+        <svg viewBox="0 0 70 70" width="70" height="70">
+          <circle class="bg-circle" cx="35" cy="35" r="31"/>
+          <circle class="fg-circle" id="timer-circle" cx="35" cy="35" r="31" stroke-dasharray="194.8" stroke-dashoffset="0"/>
+        </svg>
+        <span id="timer-display">30</span>
+      </div>
+    </div>
+ 
+    <div class="boss-question-card">
+      <div class="boss-q-text" id="boss-q-text">...</div>
+    </div>
+ 
+    <div class="boss-options" id="boss-options"></div>
+    <div class="explanation-box" id="boss-explanation" style="display:none; margin-top:10px;"></div>
+    <button class="next-btn" id="boss-next-btn" onclick="nextBossQuestion()">โจมตีต่อ! ⚔️</button>
+  </div>
+</div>
+ 
+<!-- ===================== SCREEN: M1 RESULT ===================== -->
+<div id="screen-m1-result" class="screen">
+  <div class="result-screen">
+    <div class="result-icon">🎓</div>
+    <div class="result-title" id="m1-result-title" style="color:var(--gold-light)">ยอดเยี่ยม!</div>
+    <div class="class-badge badge-basic">⭐ Basic Storyteller</div>
+    <div class="result-sub" style="margin-top:10px">คุณสำเร็จภารกิจที่ 1 แล้ว!</div>
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-num" id="m1-score" style="color:var(--gold-light)">0</div>
+        <div class="stat-label">คะแนน</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="m1-correct" style="color:var(--correct)">0/10</div>
+        <div class="stat-label">ตอบถูก</div>
+      </div>
+    </div>
+    <button class="primary-btn" onclick="goToMissions()">ไปภารกิจต่อไป 🧩</button>
+    <button class="secondary-btn" onclick="startMission1()">🔄 เล่นใหม่</button>
+  </div>
+</div>
+ 
+<!-- ===================== SCREEN: M2 RESULT ===================== -->
+<div id="screen-m2-result" class="screen">
+  <div class="result-screen">
+    <div class="result-icon">🎭</div>
+    <div class="result-title" style="color:var(--purple-light)">เก่งมาก!</div>
+    <div class="class-badge badge-pro">🌟 Pro Storyteller</div>
+    <div class="result-sub" style="margin-top:10px">คุณเข้าใจองค์ประกอบการเล่าเรื่องแล้ว!</div>
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-num" id="m2-score" style="color:var(--gold-light)">0</div>
+        <div class="stat-label">คะแนน</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="m2-correct" style="color:var(--correct)">0/5</div>
+        <div class="stat-label">รอบที่ผ่าน</div>
+      </div>
+    </div>
+    <button class="primary-btn" onclick="goToMissions()">ไปสู้บอส! 👹</button>
+    <button class="secondary-btn" onclick="startMission2()">🔄 เล่นใหม่</button>
+  </div>
+</div>
+ 
+<!-- ===================== SCREEN: BOSS RESULT ===================== -->
+<div id="screen-boss-result" class="screen">
+  <div class="result-screen">
+    <div class="result-icon" id="boss-result-icon">🏆</div>
+    <div class="result-title" id="boss-result-title" style="color:var(--gold-light)">ชนะแล้ว!</div>
+    <div class="class-badge badge-master" id="boss-result-badge">👑 Master Storyteller</div>
+    <div class="result-sub" id="boss-result-sub" style="margin-top:10px">คุณพังกำแพงแห่งความเบื่อหน่ายแล้ว!</div>
+ 
+    <div class="name-input-box" style="margin-bottom:20px">
+      <div class="name-input-title">🏅 บันทึกคะแนน</div>
+      <div class="name-input-sub">ใส่ชื่อเพื่อบันทึกลง Leaderboard</div>
+      <div class="score-big" id="final-score-display">0</div>
+      <input type="text" class="name-field" id="player-name-input" placeholder="ชื่อของคุณ..." maxlength="15">
+      <button class="primary-btn" onclick="saveScore()" style="margin-bottom:0">💾 บันทึกคะแนน</button>
+    </div>
+    <button class="secondary-btn" onclick="showLeaderboard()">🏆 ดู Leaderboard</button>
+    <button class="secondary-btn" style="margin-top:8px" onclick="showScreen('screen-home')">🏠 กลับหน้าหลัก</button>
+  </div>
+</div>
+ 
+<!-- ===================== SCREEN: LEADERBOARD ===================== -->
+<div id="screen-leaderboard" class="screen">
+  <span class="back-btn" onclick="showScreen('screen-home')"><i class="fas fa-arrow-left"></i></span>
+  <div class="lb-header">
+    <div class="lb-title">🏆 Leaderboard</div>
+    <div class="lb-sub">ผู้เชี่ยวชาญการเล่าเรื่องระดับสูงสุด</div>
+  </div>
+  <div class="lb-table" id="lb-table"></div>
+  <button class="secondary-btn" style="max-width:500px; width:100%; margin-top:20px" onclick="showScreen('screen-home')">🏠 กลับหน้าหลัก</button>
+</div>
+ 
+<!-- ===================== MODAL: HOW TO PLAY ===================== -->
+<div class="modal-overlay" id="how-modal">
+  <div class="modal-box">
+    <span class="modal-close" onclick="document.getElementById('how-modal').classList.remove('show')">✕</span>
+    <div class="modal-title">📖 วิธีเล่น</div>
+    <div class="how-step">
+      <div class="how-num">1</div>
+      <div class="how-text"><strong>ภารกิจที่ 1:</strong> ตอบ Quiz 10 ข้อ เกี่ยวกับการเตรียมความพร้อมก่อนเล่าเรื่อง มีคำอธิบายทุกคำตอบ ตอบถูกได้ 10 คะแนน</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">2</div>
+      <div class="how-text"><strong>ภารกิจที่ 2:</strong> Minigame เรียงคำ 5 รอบ จัดลำดับคำให้ถูกต้องตามหลักการเล่าเรื่อง ถ้าผิดจะมีคำอธิบาย</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">3</div>
+      <div class="how-text"><strong>ภารกิจที่ 3 (Boss):</strong> สู้กับ The Great Wall of Boredom! ตอบ 10 ข้อ มีเวลา 30 วินาที ยิ่งตอบเร็วยิ่งได้คะแนนมาก</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">4</div>
+      <div class="how-text"><strong>ระบบคลาส:</strong> จบภารกิจ 1 = Basic ⭐ / จบ 2 = Pro 🌟 / จบ 3 = Master 👑</div>
+    </div>
+    <div class="how-step">
+      <div class="how-num">5</div>
+      <div class="how-text"><strong>Leaderboard:</strong> หลังจบภารกิจ 3 ใส่ชื่อบันทึกคะแนนลงตาราง สูงสุดแสดง 10 อันดับ</div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ===================== PARTICLES =====================
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+ 
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+ 
+  function createParticle() {
+    return {
+      x: Math.random() * canvas.width,
+      y: canvas.height + 10,
+      size: Math.random() * 3 + 1,
+      speed: Math.random() * 1 + 0.5,
+      opacity: Math.random() * 0.5 + 0.1,
+      color: ['#f59e0b','#9333ea','#ec4899','#f97316','#ffffff'][Math.floor(Math.random()*5)]
+    };
+  }
+ 
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (Math.random() < 0.3) particles.push(createParticle());
+    particles = particles.filter(p => p.y > -10);
+    particles.forEach(p => {
+      p.y -= p.speed;
+      p.x += Math.sin(p.y / 50) * 0.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+ 
+// ===================== GAME STATE =====================
+const gameState = {
+  m1Completed: false,
+  m2Completed: false,
+  m3Completed: false,
+  m1Score: 0,
+  m2Score: 0,
+  m3Score: 0,
+  totalScore: 0,
+  playerClass: 'Novice'
+};
+ 
+// ===================== QUIZ DATA - MISSION 1 =====================
+const m1Questions = [
+  {
+    q: "ก่อนเล่าเรื่อง สิ่งแรกที่นักเล่าเรื่องมืออาชีพต้องทำคืออะไร?",
+    opts: ["เปิดเพลงประกอบให้ดูเท่", "ทำความเข้าใจกลุ่มเป้าหมายผู้ฟัง", "จดจำสคริปต์ทุกคำให้ขึ้นใจ", "หาภาพประกอบให้สวยงาม"],
+    correct: 1,
+    exp: "✅ การรู้จักผู้ฟังเป็นหัวใจสำคัญ! การเข้าใจว่าผู้ฟังเป็นใคร มีความสนใจอะไร และต้องการอะไรจากเรื่องที่เล่า จะช่วยให้เราเลือกเนื้อหา โทน และวิธีการนำเสนอได้อย่างเหมาะสม"
+  },
+  {
+    q: "\"Hook\" หรือตะขอดึงดูดความสนใจในการเล่าเรื่อง ควรอยู่ที่ตำแหน่งใด?",
+    opts: ["ตอนกลางของเรื่อง", "ตอนจบของเรื่อง", "ตอนเริ่มต้นของเรื่อง", "แทรกไว้ทุก 5 นาที"],
+    correct: 2,
+    exp: "✅ Hook ต้องมาก่อน! ประโยคหรือคำถามเปิดที่ดึงดูดต้องอยู่ใน 30 วินาทีแรก เพื่อสร้างความอยากรู้อยากเห็นก่อนที่ผู้ฟังจะตัดสินใจไม่สนใจ"
+  },
+  {
+    q: "โครงสร้างการเล่าเรื่องแบบ 3 Act ประกอบด้วยอะไรบ้าง?",
+    opts: ["เปิด, กลาง, ปิด", "ปัญหา, วิธีแก้, ผลลัพธ์", "Who, What, Why", "ก่อน, ระหว่าง, หลัง"],
+    correct: 1,
+    exp: "✅ ปัญหา → วิธีแก้ → ผลลัพธ์ เป็นโครงสร้างที่ทรงพลัง! สร้างความตึงเครียด ความคาดหวัง และความพึงพอใจที่ครบถ้วน ผู้ฟังจะรู้สึกพอใจเมื่อเรื่องดำเนินตามแพทเทิร์นนี้"
+  },
+  {
+    q: "อารมณ์ใดที่ช่วยให้ผู้ฟัง \"จดจำ\" เรื่องราวได้ดีที่สุด?",
+    opts: ["ความเศร้าโศก", "ความสุขล้วนๆ", "ความประหลาดใจและอารมณ์ร่วม", "ความโกรธ"],
+    correct: 2,
+    exp: "✅ ความประหลาดใจ + อารมณ์ร่วม = จดจำได้ตลอดชีวิต! งานวิจัยพบว่าสมองจดจำเรื่องราวที่มีอารมณ์ผสมและมีจุดหักมุมได้ดีกว่าเรื่องที่มีอารมณ์เดียว"
+  },
+  {
+    q: "ข้อใดคือ \"จุดเปลี่ยน\" (Turning Point) ที่ดีในการเล่าเรื่อง?",
+    opts: ["การบอกผู้ฟังตรงๆ ว่าเรื่องกำลังจะเปลี่ยน", "เหตุการณ์ที่เปลี่ยนแปลงทิศทางของตัวละครหรือสถานการณ์อย่างไม่คาดฝัน", "การหยุดพักกลางเรื่องเพื่อถามผู้ฟัง", "การสรุปเนื้อหาที่ผ่านมา"],
+    correct: 1,
+    exp: "✅ จุดเปลี่ยนที่ดีต้องเซอร์ไพรส์แต่สมเหตุสมผล! ต้องทำให้ผู้ฟังคิดว่า 'ไม่คาดคิด แต่ก็สมเหตุสมผล' ซึ่งจะสร้างความตื่นเต้นและความประทับใจ"
+  },
+  {
+    q: "การใช้ \"รายละเอียดทางประสาทสัมผัส\" (Sensory Details) ในการเล่าเรื่องช่วยอะไร?",
+    opts: ["ทำให้เรื่องยาวขึ้น", "สร้างภาพในจินตนาการของผู้ฟังและเพิ่มการมีส่วนร่วม", "ทำให้ผู้ฟังสับสน", "ลดเวลาในการนำเสนอ"],
+    correct: 1,
+    exp: "✅ รายละเอียดที่สัมผัสได้ = เรื่องมีชีวิต! เมื่อคุณบรรยายกลิ่น เสียง ความรู้สึก สมองผู้ฟังจะ 'เข้าฉาก' ได้จริง ทำให้เรื่องน่าจดจำมากขึ้น"
+  },
+  {
+    q: "ข้อใดคือวิธีสร้าง \"ความน่าเชื่อถือ\" ก่อนเล่าเรื่อง?",
+    opts: ["พูดด้วยน้ำเสียงดัง", "แสดงประสบการณ์ตรงหรืออ้างอิงข้อมูลที่น่าเชื่อถือ", "ใส่สไลด์หลายๆ หน้า", "พูดเร็วๆ เพื่อดูเป็นผู้รู้มาก"],
+    correct: 1,
+    exp: "✅ Credibility = ความไว้วางใจ! ผู้ฟังต้องเชื่อคุณก่อนถึงจะฟัง การแสดงประสบการณ์จริงหรืออ้างอิงแหล่งที่น่าเชื่อถือจะสร้าง Trust ได้ทันที"
+  },
+  {
+    q: "\"Empathy\" หรือการเข้าใจความรู้สึกผู้อื่น มีบทบาทอย่างไรในการเล่าเรื่อง?",
+    opts: ["ไม่มีความสำคัญ ขอแค่เนื้อหาดี", "ช่วยสร้างการเชื่อมต่อทางอารมณ์กับผู้ฟัง", "ทำให้เรื่องดูอ่อนแอ", "ใช้เฉพาะกับเรื่องเศร้าเท่านั้น"],
+    correct: 1,
+    exp: "✅ Empathy = สะพานแห่งความเชื่อมใจ! เมื่อผู้เล่าแสดงให้เห็นว่าเข้าใจความรู้สึกและปัญหาของผู้ฟัง ผู้ฟังจะรู้สึกว่า 'คนนี้พูดเพื่อฉัน' และฟังอย่างตั้งใจมากขึ้น"
+  },
+  {
+    q: "ความยาวที่เหมาะสมของ \"เรื่องเล่าสั้น\" ที่ใช้ในการนำเสนอธุรกิจคือเท่าไร?",
+    opts: ["1-2 ชั่วโมง", "30-60 นาที", "2-5 นาที", "10-15 วินาที"],
+    correct: 2,
+    exp: "✅ 2-5 นาที = จุดที่ดีที่สุด! สั้นพอที่จะจับความสนใจ ยาวพอที่จะสร้างอารมณ์และส่งสาร งานวิจัยพบว่า attention span เฉลี่ยของมนุษย์อยู่ที่ประมาณ 8 วินาที ดังนั้นทุกๆ 2-3 นาทีต้องมี \"hook\" ใหม่"
+  },
+  {
+    q: "สิ่งใดที่ทำให้การเล่าเรื่องแบบ \"Personal Story\" มีพลังมากกว่าข้อมูลสถิติ?",
+    opts: ["เพราะเรื่องส่วนตัวสั้นกว่า", "เพราะสมองมนุษย์ถูกออกแบบให้เชื่อมต่อกับเรื่องราวของคนมากกว่าตัวเลข", "เพราะสถิติไม่มีความน่าเชื่อถือ", "เพราะผู้ฟังขี้เกียจคิด"],
+    correct: 1,
+    exp: "✅ มนุษย์เป็นสิ่งมีชีวิตที่ 'เสพเรื่องราว'! งานวิจัยทางประสาทวิทยาพบว่าเมื่อได้ยินเรื่องเล่า สมองหลายส่วนทำงานพร้อมกัน รวมถึงส่วนที่ประมวลอารมณ์และความเห็นอกเห็นใจ ในขณะที่สถิติกระตุ้นเฉพาะส่วนประมวลข้อมูล"
+  }
+];
+ 
+// ===================== SORT DATA - MISSION 2 =====================
+const m2Rounds = [
+  {
+    q: "จัดลำดับขั้นตอนของ 'โครงสร้างการเล่าเรื่องแบบ Hero's Journey' ในช่วงเริ่มต้น",
+    hint: "💡 คิดถึง: ชีวิตปกติ → รับสาย → ก้าวออกไป",
+    answer: ["โลกปกติของฮีโร่", "รับสายเรียก", "ก้าวข้ามเส้น", "พบพันธมิตร"],
+    extra: ["จบเรื่อง", "ต่อสู้บอส", "เดินทางกลับ"]
+  },
+  {
+    q: "เรียงลำดับองค์ประกอบของ 'เรื่องเล่าธุรกิจที่ดี' จากสำคัญน้อยไปมาก ไม่ใช่",
+    hint: "💡 เรียงตามความสำคัญ: ปัญหา → วิธีแก้ → หลักฐาน → Call to Action",
+    answer: ["ปัญหาที่ชัดเจน", "วิธีแก้ไข", "หลักฐานยืนยัน", "Call to Action"],
+    extra: ["สไลด์สวยงาม", "ดนตรีประกอบ", "เวลาว่าง"]
+  },
+  {
+    q: "จัดลำดับกระบวนการสร้าง 'Emotional Arc' ในการเล่าเรื่อง",
+    hint: "💡 อารมณ์ต้องขึ้น-ลงแบบ: ปกติ → ตึงเครียด → วิกฤต → แก้ไข → โล่งใจ",
+    answer: ["สร้างสถานะปกติ", "เพิ่มความตึงเครียด", "ถึงจุดวิกฤต", "แก้ปัญหา", "ส่งสารสรุป"],
+    extra: ["หยุดพัก", "ถามผู้ฟัง"]
+  },
+  {
+    q: "เรียงลำดับ 'วิธีการสร้าง Hook' ที่ทรงพลัง",
+    hint: "💡 Hook ที่ดี: ตะขอดึง → สร้างคำถาม → พิสูจน์ → ส่งมอบคุณค่า",
+    answer: ["คำถามที่น่าสนใจ", "สถิติที่น่าตกใจ", "เรื่องเล่าสั้น", "ประโยคสรุปคุณค่า"],
+    extra: ["แนะนำตัวยาว", "บอกหัวข้อ", "ขอบคุณผู้ฟัง"]
+  },
+  {
+    q: "จัดลำดับขั้นตอน 'การเตรียมตัวนำเสนอ' ที่ถูกต้อง",
+    hint: "💡 เตรียมจากข้างใน: รู้ผู้ฟัง → สร้างสาร → ฝึกซ้อม → ปรับตาม Feedback",
+    answer: ["วิเคราะห์ผู้ฟัง", "กำหนดสารหลัก", "ออกแบบโครงสร้าง", "ฝึกซ้อมและบันทึก", "ปรับปรุงจาก Feedback"],
+    extra: ["เปิด PowerPoint ก่อน", "หาภาพสวยๆ"]
+  }
+];
+ 
+// ===================== BOSS DATA - MISSION 3 =====================
+const m3Questions = [
+  {
+    q: "ผู้ฟังเริ่มหาวและเช็คโทรศัพท์ระหว่างการนำเสนอ สิ่งแรกที่ควรทำคืออะไร?",
+    opts: ["พูดเร็วขึ้นเพื่อจบเร็วๆ", "เพิ่ม Energy ด้วยการตั้งคำถามหรือเปลี่ยนกิจกรรม", "โกรธและตำหนิผู้ฟัง", "ส่ง handout แทน"],
+    correct: 1,
+    exp: "💥 กระสุนความตื่นเต้น: การตั้งคำถามหรือเปลี่ยน format กะทันหันจะ reset attention ของผู้ฟังทันที!"
+  },
+  {
+    q: "\"Plot Twist\" หรือการหักมุมในการเล่าเรื่อง มีประโยชน์อย่างไร?",
+    opts: ["ทำให้ผู้ฟังสับสนและเสียสมาธิ", "สร้างความตื่นเต้นและทำให้ผู้ฟังจดจำเรื่องได้ดีขึ้น", "ใช้ได้เฉพาะนิยายเท่านั้น", "ทำให้เรื่องดูไม่น่าเชื่อถือ"],
+    correct: 1,
+    exp: "💥 Plot Twist = อาวุธสุดยอด! สมองมนุษย์หลั่ง Dopamine เมื่อเจอสิ่งที่ไม่คาดคิดแต่สมเหตุสมผล ทำให้ความจำ 'ล็อค' เรื่องนั้นไว้อย่างแน่นหนา"
+  },
+  {
+    q: "เทคนิค \"Cliffhanger\" ใช้เพื่อวัตถุประสงค์ใดในการเล่าเรื่อง?",
+    opts: ["ยืดเวลาการนำเสนอ", "สร้างความสงสัยและดึงดูดผู้ฟังให้ติดตามต่อ", "ทำให้ผู้ฟังกลัว", "ซ่อนข้อมูลสำคัญ"],
+    correct: 1,
+    exp: "💥 Cliffhanger = แม่เหล็กดูดความสนใจ! การหยุดเล่าในจุดที่น่าสนใจที่สุดจะสร้าง 'Zeigarnik Effect' ที่ทำให้สมองอยากรู้ผลลัพธ์"
+  },
+  {
+    q: "เมื่อเล่าเรื่องผ่านวิดีโอออนไลน์ สิ่งใดสำคัญที่สุดใน 3 วินาทีแรก?",
+    opts: ["แสดงชื่อผู้เล่าเรื่อง", "สร้าง visual hook ที่ดึงดูดให้ดูต่อ", "บอกความยาวทั้งหมดของวิดีโอ", "ใส่ intro เพลงเท่ๆ"],
+    correct: 1,
+    exp: "💥 3 วินาทีตัดสินชะตา! อัลกอริทึมและผู้ชมจะตัดสินใจดูต่อหรือเลื่อนผ่านในช่วงนี้ Visual hook ที่แรงจะเพิ่ม watch time อย่างมาก"
+  },
+  {
+    q: "การใช้ \"ตัวละครที่น่าเห็นใจ\" (Relatable Character) ในการเล่าเรื่องทำให้เกิดสิ่งใด?",
+    opts: ["ผู้ฟังเบื่อหน่าย", "ผู้ฟังไม่สนใจ", "ผู้ฟังเกิดการ 'Identify' กับตัวละครและมีส่วนร่วมทางอารมณ์", "ผู้ฟังรู้สึกถูกตัดสิน"],
+    correct: 2,
+    exp: "💥 Identification = พลังสุดลึก! เมื่อผู้ฟังเห็นตัวเองในตัวละคร สมองจะประมวลเรื่องราวนั้นเหมือนเกิดกับตัวเอง ทำให้เกิดอารมณ์ร่วมและการจดจำที่ยาวนาน"
+  },
+  {
+    q: "เทคนิค \"Contrast\" หรือการเปรียบเทียบความแตกต่าง ช่วยในการเล่าเรื่องอย่างไร?",
+    opts: ["ทำให้เรื่องยาวขึ้น", "ทำให้ผู้ฟังเห็นความสำคัญของการเปลี่ยนแปลงได้ชัดเจน", "ทำให้เรื่องสับสน", "ใช้ไม่ได้กับเรื่องธุรกิจ"],
+    correct: 1,
+    exp: "💥 Before vs After = พลัง Contrast! สมองมนุษย์เข้าใจสิ่งต่างๆ ผ่านการเปรียบเทียบ 'ก่อน-หลัง' ทำให้เห็นคุณค่าของการเปลี่ยนแปลงได้ชัดเจนที่สุด"
+  },
+  {
+    q: "วิธีใดที่ดีที่สุดในการจบการเล่าเรื่องเพื่อให้ผู้ฟัง 'ลงมือทำ'?",
+    opts: ["สรุปเนื้อหาทั้งหมดอีกครั้ง", "ใช้ Call to Action ที่ชัดเจนและเชื่อมกับอารมณ์ที่สร้างไว้", "บอก URL เว็บไซต์", "แจก QR Code"],
+    correct: 1,
+    exp: "💥 CTA + Emotion = การกระทำ! Call to Action ที่ดีต้องอ้างอิงกับ emotional peak ที่สร้างขึ้นในระหว่างเรื่อง ทำให้ผู้ฟังรู้สึกว่าการลงมือทำเป็น 'ส่วนหนึ่งของเรื่อง' ของพวกเขา"
+  },
+  {
+    q: "การเล่าเรื่องแบบ \"In Media Res\" หมายถึงอะไร?",
+    opts: ["เล่าจากต้นจนจบตามลำดับเวลา", "เริ่มเล่าจากกลางเรื่องที่ตื่นเต้นที่สุด แล้วค่อยย้อนกลับ", "เล่าจากจบไปต้น", "เล่าหลายเรื่องพร้อมกัน"],
+    correct: 1,
+    exp: "💥 In Media Res = กระโดดเข้าไปกลางไฟ! การเริ่มจากจุด action สูงสุดแล้วค่อยย้อนเล่าที่มา สร้าง 'mystery loop' ที่ดึงดูดความสนใจตั้งแต่วินาทีแรก"
+  },
+  {
+    q: "สิ่งใดสำคัญที่สุดในการสร้าง \"Pacing\" หรือจังหวะในการเล่าเรื่อง?",
+    opts: ["พูดให้เร็วที่สุดเท่าที่จะทำได้", "สลับระหว่างส่วนที่ intense กับส่วนที่ผ่อนคลายเพื่อไม่ให้ผู้ฟังล้า", "พูดช้าๆ ตลอดเวลา", "ใช้ความเร็วเดิมตลอด"],
+    correct: 1,
+    exp: "💥 Pacing = ดนตรีแห่งการเล่าเรื่อง! เหมือนดนตรีที่ต้องมีช่วง forte และ piano สลับกัน การเปลี่ยน pacing จะป้องกันไม่ให้สมองผู้ฟัง 'ชิน' กับเสียง"
+  },
+  {
+    q: "เทคนิค \"Rule of Three\" ในการเล่าเรื่องหมายความว่าอย่างไร?",
+    opts: ["ต้องมีตัวละครเสมอ 3 ตัว", "การนำเสนอข้อมูล 3 ชิ้นพร้อมกันเป็นจำนวนที่สมองมนุษย์จดจำได้ดีที่สุด", "ต้องเล่าเรื่องซ้ำ 3 รอบ", "ควรใช้สไลด์ไม่เกิน 3 หน้า"],
+    correct: 1,
+    exp: "💥 ชัยชนะเหนือบอสแห่งความเบื่อ! Rule of Three มาจากธรรมชาติของสมองที่ชอบ pattern ในกลุ่ม 3 ซึ่งรู้สึก 'สมบูรณ์' โดยไม่มากเกินไป ตัวอย่าง: 'ง่าย รวดเร็ว มีประสิทธิภาพ'"
+  }
+];
+ 
+// ===================== GAME LOGIC =====================
+let currentScreen = 'screen-home';
+let quizState = {};
+let sortState = {};
+let bossState = {};
+ 
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+}
+ 
+function goToMissions() {
+  updateMissionCards();
+  showScreen('screen-missions');
+}
+ 
+function updateMissionCards() {
+  const m2 = document.getElementById('m2-card');
+  const m3 = document.getElementById('m3-card');
+  const m2s = document.getElementById('m2-status');
+  const m3s = document.getElementById('m3-status');
+  const m1badge = document.getElementById('m1-badge');
+  const m2badge = document.getElementById('m2-badge');
+  const m3badge = document.getElementById('m3-badge');
+ 
+  if (gameState.m1Completed) {
+    m2.classList.add('unlocked'); m2.classList.remove('locked');
+    m2s.innerHTML = '<span class="status-done">🔓 พร้อมเล่น</span>';
+    m1badge.textContent = '✅';
+    document.getElementById('m1-status').innerHTML = '<span class="status-done">✅ เสร็จแล้ว</span>';
+  }
+  if (gameState.m2Completed) {
+    m3.classList.add('unlocked'); m3.classList.remove('locked');
+    m3s.innerHTML = '<span class="status-done">🔓 พร้อมเล่น</span>';
+    m2badge.textContent = '✅';
+    document.getElementById('m2-status').innerHTML = '<span class="status-done">✅ เสร็จแล้ว</span>';
+  }
+  if (gameState.m3Completed) {
+    m3badge.textContent = '✅';
+    document.getElementById('m3-status').innerHTML = '<span class="status-done">✅ เสร็จแล้ว</span>';
+  }
+}
+ 
+function updateHomeUI() {
+  const classMap = {
+    'Novice': { label: '🎤 Novice', cls: 'badge-novice', progress: 0, level: 'เลเวล 1: พื้นฐานการเล่าเรื่อง', stars: [true,false,false] },
+    'Basic': { label: '⭐ Basic Storyteller', cls: 'badge-basic', progress: 33, level: 'เลเวล 2: องค์ประกอบการเล่าเรื่อง', stars: [true,false,false] },
+    'Pro': { label: '🌟 Pro Storyteller', cls: 'badge-pro', progress: 66, level: 'เลเวล 3: ปราบบอสแห่งความเบื่อ', stars: [true,true,false] },
+    'Master': { label: '👑 Master Storyteller', cls: 'badge-master', progress: 100, level: '🏆 สำเร็จทุกภารกิจ!', stars: [true,true,true] }
+  };
+  const info = classMap[gameState.playerClass] || classMap['Novice'];
+  const badge = document.getElementById('class-badge');
+  badge.textContent = info.label;
+  badge.className = 'class-badge ' + info.cls;
+  document.getElementById('home-progress-fill').style.width = info.progress + '%';
+  document.getElementById('home-level-label').textContent = info.level;
+  ['star1','star2','star3'].forEach((id,i) => {
+    document.getElementById(id).className = 'star' + (info.stars[i] ? '' : ' dim');
+  });
+}
+ 
+function showHowToPlay() {
+  document.getElementById('how-modal').classList.add('show');
+}
+ 
+// ===================== MISSION 1 =====================
+function startMission1() {
+  quizState = { current: 0, score: 0, correct: 0, answered: false };
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+ 
+function renderQuestion() {
+  const q = m1Questions[quizState.current];
+  const total = m1Questions.length;
+  document.getElementById('q-number').textContent = `ข้อ ${quizState.current+1} จาก ${total}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('quiz-progress-info').textContent = `ข้อ ${quizState.current+1}/${total}`;
+  document.getElementById('quiz-score-display').textContent = quizState.score + ' คะแนน';
+  document.getElementById('quiz-progress-fill').style.width = (quizState.current / total * 100) + '%';
+  document.getElementById('explanation-box').style.display = 'none';
+  document.getElementById('next-btn').classList.remove('show');
+  quizState.answered = false;
+ 
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span> ${opt}`;
+    btn.onclick = () => answerQuestion(i, btn);
+    grid.appendChild(btn);
+  });
+}
+ 
+function answerQuestion(idx, btn) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = m1Questions[quizState.current];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+ 
+  const expBox = document.getElementById('explanation-box');
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    allBtns[q.correct].classList.add('correct');
+    quizState.score += 10;
+    quizState.correct++;
+    expBox.className = 'explanation-box correct';
+    expBox.innerHTML = `<div class="explanation-title">✅ ถูกต้อง! +10 คะแนน</div>${q.exp}`;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('correct');
+    expBox.className = 'explanation-box wrong';
+    expBox.innerHTML = `<div class="explanation-title">❌ ผิด! คำตอบที่ถูกคือ: ${q.opts[q.correct]}</div>${q.exp}`;
+  }
+  expBox.style.display = 'block';
+  document.getElementById('quiz-score-display').textContent = quizState.score + ' คะแนน';
+ 
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.textContent = quizState.current < m1Questions.length - 1 ? 'ข้อต่อไป →' : '🎯 ดูผลลัพธ์';
+  nextBtn.classList.add('show');
+}
+ 
+function nextQuestion() {
+  quizState.current++;
+  if (quizState.current >= m1Questions.length) {
+    finishMission1();
+  } else {
+    renderQuestion();
+  }
+}
+ 
+function finishMission1() {
+  gameState.m1Score = quizState.score;
+  gameState.m1Completed = true;
+  if (gameState.playerClass === 'Novice') gameState.playerClass = 'Basic';
+  updateHomeUI();
+  showUpgradeBanner('⭐ ยินดีด้วย! คุณขึ้นเป็น Basic Storyteller!');
+  document.getElementById('m1-score').textContent = quizState.score;
+  document.getElementById('m1-correct').textContent = quizState.correct + '/10';
+  document.getElementById('m1-result-title').textContent = quizState.score >= 70 ? '🌟 ยอดเยี่ยม!' : '👍 ผ่านแล้ว!';
+  showScreen('screen-m1-result');
+}
+ 
+// ===================== MISSION 2 =====================
+function startMission2() {
+  if (!gameState.m1Completed) { alert('ต้องจบภารกิจ 1 ก่อน!'); return; }
+  sortState = { current: 0, score: 0, correct: 0, answered: false, selected: [] };
+  showScreen('screen-sort');
+  renderSort();
+}
+ 
+function renderSort() {
+  const r = m2Rounds[sortState.current];
+  sortState.selected = [];
+  sortState.answered = false;
+ 
+  document.getElementById('sort-round').textContent = `รอบที่ ${sortState.current+1}/${m2Rounds.length}`;
+  document.getElementById('sort-q-text').textContent = r.q;
+  document.getElementById('sort-q-hint').textContent = r.hint;
+ 
+  const answerArea = document.getElementById('sort-answer-area');
+  answerArea.innerHTML = '<span class="sort-placeholder" id="sort-placeholder">คลิกคำด้านล่างเพื่อเพิ่มในคำตอบ...</span>';
+ 
+  const allWords = [...r.answer, ...r.extra].sort(() => Math.random() - 0.5);
+  const bank = document.getElementById('word-bank');
+  bank.innerHTML = '';
+  allWords.forEach((word, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    chip.textContent = word;
+    chip.dataset.word = word;
+    chip.dataset.idx = i;
+    chip.onclick = () => addWordToAnswer(chip, word);
+    bank.appendChild(chip);
+  });
+ 
+  document.getElementById('sort-result').style.display = 'none';
+  document.getElementById('sort-next-btn').classList.remove('show');
+  document.getElementById('sort-check-btn').style.display = 'block';
+}
+ 
+function addWordToAnswer(chip, word) {
+  if (sortState.answered) return;
+  if (chip.classList.contains('placed')) {
+    // Remove from answer
+    const idx = sortState.selected.indexOf(word);
+    if (idx > -1) {
+      sortState.selected.splice(idx, 1);
+      chip.classList.remove('placed');
+      updateAnswerArea();
+    }
+    return;
+  }
+  sortState.selected.push(word);
+  chip.classList.add('placed');
+  updateAnswerArea();
+}
+ 
+function updateAnswerArea() {
+  const area = document.getElementById('sort-answer-area');
+  if (sortState.selected.length === 0) {
+    area.innerHTML = '<span class="sort-placeholder" id="sort-placeholder">คลิกคำด้านล่างเพื่อเพิ่มในคำตอบ...</span>';
+    return;
+  }
+  area.innerHTML = '';
+  sortState.selected.forEach((word, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip in-answer';
+    chip.textContent = (i+1) + '. ' + word;
+    chip.onclick = () => removeFromAnswer(word, chip);
+    area.appendChild(chip);
+  });
+}
+ 
+function removeFromAnswer(word, chip) {
+  if (sortState.answered) return;
+  const idx = sortState.selected.indexOf(word);
+  if (idx > -1) sortState.selected.splice(idx, 1);
+  // Re-enable in bank
+  document.querySelectorAll('.word-chip:not(.in-answer)').forEach(c => {
+    if (c.dataset.word === word) c.classList.remove('placed');
+  });
+  document.querySelectorAll('[data-word]').forEach(c => {
+    if (c.dataset.word === word && !c.classList.contains('in-answer')) {
+      c.classList.remove('placed');
+    }
+  });
+  updateAnswerArea();
+}
+ 
+function clearSort() {
+  if (sortState.answered) return;
+  sortState.selected = [];
+  document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('placed'));
+  updateAnswerArea();
+}
+ 
+function checkSort() {
+  if (sortState.selected.length === 0) { alert('กรุณาเลือกคำก่อน!'); return; }
+  sortState.answered = true;
+  const r = m2Rounds[sortState.current];
+  const correct = JSON.stringify(sortState.selected) === JSON.stringify(r.answer);
+  const resultEl = document.getElementById('sort-result');
+ 
+  if (correct) {
+    sortState.score += 20;
+    sortState.correct++;
+    resultEl.className = 'sort-result-line correct';
+    resultEl.innerHTML = '✅ ถูกต้องทั้งหมด! +20 คะแนน 🎉';
+  } else {
+    resultEl.className = 'sort-result-line wrong';
+    resultEl.innerHTML = `❌ ไม่ถูกต้อง<br>💡 คำตอบที่ถูก: <strong>${r.answer.join(' → ')}</strong>`;
+  }
+  resultEl.style.display = 'block';
+  document.getElementById('sort-check-btn').style.display = 'none';
+ 
+  const nextBtn = document.getElementById('sort-next-btn');
+  nextBtn.textContent = sortState.current < m2Rounds.length - 1 ? 'รอบต่อไป →' : '🎯 ดูผลลัพธ์';
+  nextBtn.classList.add('show');
+}
+ 
+function nextSort() {
+  sortState.current++;
+  if (sortState.current >= m2Rounds.length) {
+    finishMission2();
+  } else {
+    renderSort();
+  }
+}
+ 
+function finishMission2() {
+  gameState.m2Score = sortState.score;
+  gameState.m2Completed = true;
+  if (gameState.playerClass === 'Basic' || gameState.playerClass === 'Novice') gameState.playerClass = 'Pro';
+  updateHomeUI();
+  showUpgradeBanner('🌟 ยินดีด้วย! คุณขึ้นเป็น Pro Storyteller!');
+  document.getElementById('m2-score').textContent = sortState.score;
+  document.getElementById('m2-correct').textContent = sortState.correct + '/' + m2Rounds.length;
+  showScreen('screen-m2-result');
+}
+ 
+// ===================== MISSION 3 (BOSS) =====================
+let bossTimer;
+ 
+function startMission3() {
+  if (!gameState.m2Completed) { alert('ต้องจบภารกิจ 2 ก่อน!'); return; }
+  bossState = {
+    current: 0, score: 0,
+    bossHp: 100, playerHp: 100,
+    answered: false, timerVal: 30
+  };
+  showScreen('screen-boss');
+  renderBossQuestion();
+}
+ 
+function renderBossQuestion() {
+  const q = m3Questions[bossState.current];
+  bossState.answered = false;
+  bossState.timerVal = 30;
+ 
+  document.getElementById('boss-q-info').textContent = `ข้อ ${bossState.current+1}/10`;
+  document.getElementById('boss-q-text').textContent = q.q;
+  document.getElementById('boss-explanation').style.display = 'none';
+  document.getElementById('boss-next-btn').classList.remove('show');
+  document.getElementById('boss-attack-msg').textContent = '';
+ 
+  // Update HP bars
+  document.getElementById('boss-hp-fill').style.width = bossState.bossHp + '%';
+  document.getElementById('boss-hp-num').textContent = bossState.bossHp + '/100';
+  document.getElementById('player-hp-fill').style.width = bossState.playerHp + '%';
+  document.getElementById('player-hp-num').textContent = bossState.playerHp + '/100';
+ 
+  // Render options
+  const opts = document.getElementById('boss-options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'boss-option';
+    btn.innerHTML = `<strong>${letters[i]}.</strong> ${opt}`;
+    btn.onclick = () => answerBoss(i, btn);
+    opts.appendChild(btn);
+  });
+ 
+  startBossTimer();
+}
+ 
+function startBossTimer() {
+  clearInterval(bossTimer);
+  bossState.timerVal = 30;
+  updateTimerUI(30);
+ 
+  bossTimer = setInterval(() => {
+    bossState.timerVal--;
+    updateTimerUI(bossState.timerVal);
+ 
+    if (bossState.timerVal <= 0) {
+      clearInterval(bossTimer);
+      if (!bossState.answered) timeoutBoss();
+    }
+  }, 1000);
+}
+ 
+function updateTimerUI(val) {
+  const ring = document.getElementById('timer-ring');
+  const circle = document.getElementById('timer-circle');
+  const display = document.getElementById('timer-display');
+  const circumference = 194.8;
+  const offset = circumference * (1 - val/30);
+  circle.style.strokeDashoffset = offset;
+  display.textContent = val;
+  ring.className = 'timer-ring' + (val <= 10 ? ' urgent' : '');
+}
+ 
+function timeoutBoss() {
+  bossState.answered = true;
+  bossState.playerHp = Math.max(0, bossState.playerHp - 10);
+  document.getElementById('player-hp-fill').style.width = bossState.playerHp + '%';
+  document.getElementById('player-hp-num').textContent = bossState.playerHp + '/100';
+  document.getElementById('boss-attack-msg').textContent = '💤 หมดเวลา! บอสโจมตี -10 HP!';
+ 
+  const q = m3Questions[bossState.current];
+  document.querySelectorAll('.boss-option')[q.correct].classList.add('correct');
+  document.querySelectorAll('.boss-option').forEach(b => b.disabled = true);
+ 
+  const expBox = document.getElementById('boss-explanation');
+  expBox.className = 'explanation-box wrong';
+  expBox.innerHTML = `<div class="explanation-title">⏰ หมดเวลา!</div>${q.exp}`;
+  expBox.style.display = 'block';
+ 
+  const nextBtn = document.getElementById('boss-next-btn');
+  nextBtn.textContent = bossState.current < m3Questions.length - 1 ? 'โจมตีต่อ! ⚔️' : '🏁 ดูผลสรุป';
+  nextBtn.classList.add('show');
+}
+ 
+function answerBoss(idx, btn) {
+  if (bossState.answered) return;
+  clearInterval(bossTimer);
+  bossState.answered = true;
+ 
+  const q = m3Questions[bossState.current];
+  const timeBonus = Math.ceil(bossState.timerVal / 30 * 10);
+  document.querySelectorAll('.boss-option').forEach(b => b.disabled = true);
+ 
+  const expBox = document.getElementById('boss-explanation');
+ 
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    const dmg = 10;
+    bossState.bossHp = Math.max(0, bossState.bossHp - dmg);
+    bossState.score += 10 + timeBonus;
+    document.getElementById('boss-attack-msg').textContent = `💥 โจมตี! บอสเสีย ${dmg} HP! +${10+timeBonus} คะแนน (bonus เวลา +${timeBonus})`;
+    document.getElementById('boss-emoji').classList.add('damage-flash');
+    setTimeout(() => document.getElementById('boss-emoji').classList.remove('damage-flash'), 500);
+ 
+    expBox.className = 'explanation-box correct';
+    expBox.innerHTML = `<div class="explanation-title">⚔️ โจมตีสำเร็จ! +${10+timeBonus} คะแนน</div>${q.exp}`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.boss-option')[q.correct].classList.add('correct');
+    bossState.playerHp = Math.max(0, bossState.playerHp - 10);
+    document.getElementById('boss-attack-msg').textContent = `😱 ผิด! บอสโจมตี -10 HP!`;
+ 
+    expBox.className = 'explanation-box wrong';
+    expBox.innerHTML = `<div class="explanation-title">💔 โดนโจมตี! คำตอบที่ถูก: ${q.opts[q.correct]}</div>${q.exp}`;
+  }
+ 
+  document.getElementById('boss-hp-fill').style.width = bossState.bossHp + '%';
+  document.getElementById('boss-hp-num').textContent = bossState.bossHp + '/100';
+  document.getElementById('player-hp-fill').style.width = bossState.playerHp + '%';
+  document.getElementById('player-hp-num').textContent = bossState.playerHp + '/100';
+  expBox.style.display = 'block';
+ 
+  const nextBtn = document.getElementById('boss-next-btn');
+  nextBtn.textContent = bossState.current < m3Questions.length - 1 ? 'โจมตีต่อ! ⚔️' : '🏁 ดูผลสรุป';
+  nextBtn.classList.add('show');
+}
+ 
+function nextBossQuestion() {
+  bossState.current++;
+  if (bossState.current >= m3Questions.length) {
+    finishBoss();
+  } else {
+    renderBossQuestion();
+  }
+}
+ 
+function finishBoss() {
+  clearInterval(bossTimer);
+  gameState.m3Score = bossState.score;
+  gameState.totalScore = gameState.m1Score + gameState.m2Score + gameState.m3Score;
+  gameState.m3Completed = true;
+  gameState.playerClass = 'Master';
+  updateHomeUI();
+ 
+  const won = bossState.playerHp > 0 && bossState.bossHp === 0 || bossState.score >= 50;
+  document.getElementById('boss-result-icon').textContent = won ? '🏆' : '💪';
+  document.getElementById('boss-result-title').textContent = won ? '👑 ชนะแล้ว!' : '🎯 จบภารกิจ!';
+  document.getElementById('boss-result-sub').textContent = won
+    ? 'คุณพังกำแพงแห่งความเบื่อหน่ายสำเร็จแล้ว!'
+    : 'คุณผ่านภารกิจสุดท้ายแล้ว! สำเร็จ Master Storyteller!';
+ 
+  document.getElementById('final-score-display').textContent = gameState.totalScore + ' คะแนน';
+  showScreen('screen-boss-result');
+  if (won) spawnConfetti();
+  showUpgradeBanner('👑 ยินดีด้วย! คุณขึ้นเป็น Master Storyteller!');
+}
+ 
+// ===================== LEADERBOARD =====================
+function saveScore() {
+  const name = document.getElementById('player-name-input').value.trim();
+  if (!name) { alert('กรุณาใส่ชื่อก่อนนะ!'); return; }
+ 
+  const lb = getLeaderboard();
+  lb.push({
+    name, score: gameState.totalScore,
+    playerClass: gameState.playerClass,
+    date: new Date().toLocaleDateString('th-TH')
+  });
+  lb.sort((a,b) => b.score - a.score);
+  const top10 = lb.slice(0, 10);
+  localStorage.setItem('storytelling_lb', JSON.stringify(top10));
+  alert('บันทึกคะแนนสำเร็จ! 🎉');
+  showLeaderboard();
+}
+ 
+function getLeaderboard() {
+  try {
+    return JSON.parse(localStorage.getItem('storytelling_lb') || '[]');
+  } catch { return []; }
+}
+ 
+function showLeaderboard() {
+  const lb = getLeaderboard();
+  const medals = ['🥇','🥈','🥉'];
+  const table = document.getElementById('lb-table');
+ 
+  if (lb.length === 0) {
+    table.innerHTML = '<div style="text-align:center; color:var(--text-dim); padding:30px;">ยังไม่มีคะแนน เป็นคนแรกสิ! 🚀</div>';
+  } else {
+    table.innerHTML = lb.map((entry, i) => `
+      <div class="lb-row ${i===0?'top1':i===1?'top2':i===2?'top3':''}">
+        <div class="lb-rank">${i < 3 ? medals[i] : '#'+(i+1)}</div>
+        <div>
+          <div class="lb-name">${escapeHtml(entry.name)}</div>
+          <div class="lb-class">${entry.playerClass} · ${entry.date}</div>
+        </div>
+        <div class="lb-score">${entry.score}</div>
+      </div>
+    `).join('');
+  }
+  showScreen('screen-leaderboard');
+}
+ 
+function escapeHtml(str) {
+  return str.replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+}
+ 
+// ===================== UTILS =====================
+function showUpgradeBanner(msg) {
+  const banner = document.getElementById('upgrade-banner');
+  banner.textContent = msg;
+  banner.style.display = 'block';
+  setTimeout(() => banner.style.display = 'none', 3500);
+}
+ 
+function spawnConfetti() {
+  const colors = ['#f59e0b','#ec4899','#22c55e','#3b82f6','#8b5cf6','#f97316'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random()*100}%;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      width: ${Math.random()*10+5}px;
+      height: ${Math.random()*10+5}px;
+      animation-duration: ${Math.random()*2+2}s;
+      animation-delay: ${Math.random()*1}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+ 
+function confirmBack(screen) {
+  if (confirm('ออกจากภารกิจ? ความคืบหน้าจะไม่ถูกบันทึก')) {
+    clearInterval(bossTimer);
+    showScreen(screen);
+  }
+}
+ 
+// Init
+updateHomeUI();
+</script>
+</body>
+</html>
